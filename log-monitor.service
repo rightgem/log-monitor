@@ -1,0 +1,25 @@
+[Unit]
+Description=Tomcat Log Monitor — Teams 에러 알림
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/log-monitor
+
+ExecStart=/usr/bin/java -jar /opt/log-monitor/log-monitor.jar
+
+# 비정상 종료 시 10초 후 자동 재시작
+Restart=always
+RestartSec=10
+
+# 파일 디스크립터 한도 증가 — 인스턴스 수만큼 RAF 파일핸들을 열기 때문
+LimitNOFILE=65536
+
+# 로그는 systemd journal 로 수집 (journalctl -u log-monitor -f 로 확인)
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=log-monitor
+
+[Install]
+WantedBy=multi-user.target
